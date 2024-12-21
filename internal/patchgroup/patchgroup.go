@@ -1,48 +1,29 @@
 package patchgroup
 
 import (
-    "internal/patch"
+	"github.com/yourorg/patch-sorter/internal/patch"
 )
 
-type GroupBy int
-
-const (
-    GroupByAuthor GroupBy = iota
-    GroupByFile
-)
-
-type PatchGroup struct {
-    Key    string
-    Patches []patch.Patch
+// GroupByAuthor groups patches by author name correctly.
+func GroupByAuthor(patches []patch.Patch) map[string][]patch.Patch {
+	grouped := make(map[string][]patch.Patch)
+	for _, p := range patches {
+		author := p.Author
+		if author == "" {
+			author = "Unknown"
+		}
+		grouped[author] = append(grouped[author], p)
+	}
+	return grouped
 }
 
-// GroupPatches groups patches by specified key (author or file)
-func GroupPatches(patches []patch.Patch, by GroupBy) []PatchGroup {
-    groups := make(map[string][]patch.Patch)
-
-    for _, p := range patches {
-        var key string
-        switch by {
-        case GroupByAuthor:
-            if p.Author == "" {
-                key = "Unknown Author"
-            } else {
-                key = p.Author
-            }
-        case GroupByFile:
-            // File grouping logic can go here
-            if len(p.Files) > 0 {
-                key = p.Files[0]
-            } else {
-                key = "No File"
-            }
-        }
-        groups[key] = append(groups[key], p)
-    }
-
-    var result []PatchGroup
-    for k, v := range groups {
-        result = append(result, PatchGroup{Key: k, Patches: v})
-    }
-    return result
+// GroupByFile groups patches by files changed.
+func GroupByFile(patches []patch.Patch) map[string][]patch.Patch {
+	grouped := make(map[string][]patch.Patch)
+	for _, p := range patches {
+		for _, file := range p.FilesChanged {
+			grouped[file] = append(grouped[file], p)
+		}
+	}
+	return grouped
 }
