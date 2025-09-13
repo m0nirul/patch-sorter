@@ -1,23 +1,55 @@
 package patchgroup
 
 import (
-    "sort"
-    "patch-sorter/internal/patch"
+	"strings"
+
+	"patch-sorter/internal/patch"
 )
 
+// PatchGroup represents a group of patches.
 type PatchGroup struct {
-    GroupKey   string
-    Patches    []patch.Patch
+	Name    string
+	Patches []patch.Patch
 }
 
-func NewPatchGroup(groupKey string, patches []patch.Patch) *PatchGroup {
-    sortedPatches := make([]patch.Patch, len(patches))
-    copy(sortedPatches, patches)
-    sort.Slice(sortedPatches, func(i, j int) bool {
-        return sortedPatches[i].Timestamp.Before(sortedPatches[j].Timestamp)
-    })
-    return &PatchGroup{
-        GroupKey: groupKey,
-        Patches:  sortedPatches,
-    }
+// FilterPatchesByKeyword filters patches containing keyword in the commit message.
+func FilterPatchesByKeyword(patches []patch.Patch, keyword string) []patch.Patch {
+	if keyword == "" {
+		return patches
+	}
+	var result []patch.Patch
+	for _, p := range patches {
+		if strings.Contains(strings.ToLower(p.Message), strings.ToLower(keyword)) {
+			result = append(result, p)
+		}
+	}
+	return result
+}
+
+// GroupByAuthor groups patches by author.
+func GroupByAuthor(patches []patch.Patch) []PatchGroup {
+	authorMap := make(map[string][]patch.Patch)
+	for _, p := range patches {
+		authorMap[p.Author] = append(authorMap[p.Author], p)
+	}
+	var groups []PatchGroup
+	for author, ps := range authorMap {
+		groups = append(groups, PatchGroup{Name: author, Patches: ps})
+	}
+	return groups
+}
+
+// GroupByFile groups patches by file changed.
+func GroupByFile(patches []patch.Patch) []PatchGroup {
+	fileMap := make(map[string][]patch.Patch)
+	for _, p := range patches {
+		for _, f := range p.Files {
+			fileMap[f] = append(fileMap[f], p)
+		}
+	}
+	var groups []PatchGroup
+	for file, ps := range fileMap {
+		groups = append(groups, PatchGroup{Name: file, Patches: ps})
+	}
+	return groups
 }
