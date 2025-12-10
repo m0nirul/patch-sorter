@@ -1,35 +1,62 @@
 # patch-sorter
 
-patch-sorter is a CLI tool to organize and group code patches based on file changes and authors. It helps reviewers sort and filter patch files by contributor, affected files, or commit message for easier collaboration.
+CLI tool to organize and group code patches based on file changes and authors.
+
+## Features
+
+- Group patches by author or file
+- Filter patches by keywords or commit message
+- Export sorted patch lists for collaboration
 
 ## Installation
 
-Requires Go 1.18 or later.
-
 ```sh
-git clone https://github.com/youruser/patch-sorter.git
-cd patch-sorter
-go mod tidy
+go build -o patch-sorter .
 ```
 
 ## Usage
 
+```sh
+patch-sorter [options] <patch-files>
+```
+
+### Grouping
+
 Group patches by author:
+
 ```sh
-go run main.go group --by=author --patches=patches/
+patch-sorter --group=author patches/*.patch
 ```
 
-Group patches by affected file:
+Group patches by file:
+
 ```sh
-go run main.go group --by=file --patches=patches/
+patch-sorter --group=file patches/*.patch
 ```
 
-Filter patches by keywords in commit message:
+### Filtering
+
+Filter patches containing "bugfix":
+
 ```sh
-go run main.go filter --keyword="bugfix" --patches=patches/
+patch-sorter --filter=bugfix patches/*.patch
 ```
 
-Export sorted patch list:
+### Exporting
+
+Export grouped patch list to CSV:
+
 ```sh
-go run main.go export --format=json --output=patch-list.json --patches=patches/
+patch-sorter --group=author --export=grouped.csv patches/*.patch
 ```
+
+## CLI Options
+
+- `--group=author|file`: Group patches by author or touched files.
+- `--filter=<keyword>`: Filter patches by keyword in commit message.
+- `--export=<filename>`: Export sorted/grouped patch list to the given file.
+- `--help`: Show help message.
+
+## Contributing
+
+Feel free to open issues or PRs if you discover problems or have new feature ideas.
